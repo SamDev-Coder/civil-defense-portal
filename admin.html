@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NSCDC Replacement Admin Dashboard</title>
+
+<style>
+/* ===== RESET ===== */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* ===== BODY ===== */
+body{
+  background:#f4f6f9;
+  padding:30px;
+}
+
+/* ===== CONTAINER ===== */
+.admin-container{
+  max-width:1200px;
+  margin:auto;
+  background:#ffffff;
+  padding:25px;
+  border-radius:10px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* ===== TITLE ===== */
+h1{
+  text-align:center;
+  color:#a00000;
+  margin-bottom:25px;
+  font-size:26px;
+  letter-spacing:1px;
+}
+
+/* ===== TABLE ===== */
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td{
+  padding:12px;
+  border-bottom:1px solid #ddd;
+  text-align:center;
+  font-size:14px;
+}
+
+th{
+  background:#1b1f3b;
+  color:#ffffff;
+}
+
+tr:hover{
+  background:#f1f1f1;
+}
+
+/* ===== STATUS COLORS ===== */
+.pending{
+  color:orange;
+  font-weight:bold;
+}
+
+.approved{
+  color:green;
+  font-weight:bold;
+}
+
+.rejected{
+  color:red;
+  font-weight:bold;
+}
+
+/* ===== BUTTONS ===== */
+button{
+  padding:6px 10px;
+  margin:2px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:13px;
+}
+
+.approve{
+  background:#28a745;
+  color:#fff;
+}
+
+.reject{
+  background:#dc3545;
+  color:#fff;
+}
+
+.delete{
+  background:#000000;
+  color:#ffffff;
+}
+
+button:hover{
+  opacity:0.85;
+}
+
+/* ===== EMPTY MESSAGE ===== */
+.empty{
+  text-align:center;
+  padding:20px;
+  font-weight:600;
+  color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="admin-container">
+  <h1>NSCDC Replacement Admin Dashboard</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Full Name</th>
+        <th>Replacement No</th>
+        <th>NIN</th>
+        <th>State</th>
+        <th>LGA</th>
+        <th>Next of Kin</th>
+        <th>Email</th>
+        <th>Address</th>
+        <th>Qualification</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="adminData"></tbody>
+  </table>
+</div>
+
+<script>
+/* ===== LOAD ADMIN TABLE ===== */
+function loadAdminTable(){
+  let volunteers = JSON.parse(localStorage.getItem("nscdc_replacements")) || [];
+  let tbody = document.getElementById("adminData");
+
+  tbody.innerHTML = "";
+
+  if(volunteers.length === 0){
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="11" class="empty">No applications submitted yet</td>
+      </tr>
+    `;
+    return;
+  }
+
+  volunteers.forEach((v, i) => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${v.fullname}</td>
+        <td>${v.replacementNo}</td>
+        <td>${v.nin}</td>
+        <td>${v.state}</td>
+        <td>${v.lga}</td>
+        <td>${v.nextOfKin}</td>
+        <td>${v.email}</td>
+        <td>${v.address}</td>
+        <td>${v.qualification}</td>
+        <td class="${v.status.toLowerCase()}">${v.status}</td>
+        <td>
+          <button class="approve" onclick="updateStatus(${i}, 'Approved')">Approve</button>
+          <button class="reject" onclick="updateStatus(${i}, 'Rejected')">Reject</button>
+          <button class="delete" onclick="deleteRecord(${i})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+/* ===== UPDATE STATUS ===== */
+function updateStatus(index, status){
+  let volunteers = JSON.parse(localStorage.getItem("nscdc_replacements")) || [];
+  volunteers[index].status = status;
+  localStorage.setItem("nscdc_replacements", JSON.stringify(volunteers));
+  loadAdminTable();
+}
+
+/* ===== DELETE RECORD ===== */
+function deleteRecord(index){
+  let volunteers = JSON.parse(localStorage.getItem("nscdc_replacements")) || [];
+  if(confirm("Are you sure you want to permanently delete this record?")){
+    volunteers.splice(index, 1);
+    localStorage.setItem("nscdc_replacements", JSON.stringify(volunteers));
+    loadAdminTable();
+  }
+}
+
+/* ===== LOAD ON PAGE OPEN ===== */
+document.addEventListener("DOMContentLoaded", loadAdminTable);
+</script>
+
+</body>
+</html>
